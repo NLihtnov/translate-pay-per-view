@@ -1,0 +1,44 @@
+# Configuração do tradutor ao vivo.
+# Tudo começa DESLIGADO: abrir o app não altera nada no áudio até você ativar.
+
+[geral]
+# Estado inicial de cada direção ao abrir o app.
+entrada_ativa = false   # ouvir o outro traduzido (en -> pt)
+saida_ativa = false     # o outro ouvir você traduzido (pt -> en)
+# Com a saída desligada, repassa seu microfone cru para o CABLE.
+# Assim, se a call usa "CABLE Output" como microfone, ela continua te ouvindo normal.
+repassar_microfone = true
+# Mostrar transcrições e traduções no console.
+mostrar_textos = true
+
+[atalhos]
+# Formato pynput. Funcionam com qualquer janela em foco.
+alternar_entrada = "<ctrl>+<alt>+i"
+alternar_saida = "<ctrl>+<alt>+o"
+desligar_tudo = "<ctrl>+<alt>+p"
+
+[dispositivos]
+# Vazio = padrão do Windows. Senão, parte do nome do dispositivo (veja: uv run tradutor --dispositivos).
+fone = ""               # onde você ouve a tradução (e de onde a call é capturada)
+microfone = ""          # seu microfone real
+cabo = "CABLE Input"    # entrada do cabo virtual; na call, use "CABLE Output" como microfone
+
+[stt]
+# tiny | base | small | medium | large-v3-turbo  (maior = melhor e mais lento)
+# Neste PC (CPU): base ~1s por fala, small ~3s. Rode "uv run python -m tradutor.baixar_modelos" após trocar.
+modelo_entrada = "base"   # reconhece o inglês do outro
+modelo_saida = "base"     # reconhece o seu português (small erra menos, mas atrasa mais)
+threads = 4
+
+[vad]
+agressividade = 2          # 0..3 (webrtcvad); maior = corta mais ruído
+silencio_fim_ms = 500      # silêncio que encerra uma fala
+fala_max_s = 6.0           # corta falas longas para não acumular atraso
+fala_min_ms = 300          # descarta ruídos curtos
+
+[tts]
+voz_pt = "pt_BR-faber-medium"
+voz_en = "en_US-lessac-medium"
+velocidade = 1.1           # > 1 fala mais rápido (ajuda a não acumular atraso)
+volume_entrada = 1.0
+volume_saida = 1.0
