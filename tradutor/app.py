@@ -69,10 +69,19 @@ def main():
         Voz(tts["voz_pt"], tts["velocidade"], tts["volume_entrada"]), cfg["vad"], g["mostrar_textos"],
         silenciar_se=saida_fone.ocupado,
     )
+    voz_saida = Voz(tts["voz_en"], tts["velocidade"], tts["volume_saida"])
+    clon = cfg.get("clonagem", {})
+    if clon.get("ativa"):
+        from .clonagem import ConversorTimbre, VozClonada
+        try:
+            voz_saida = VozClonada(voz_saida, ConversorTimbre(clon.get("threads", 6)), tts["voz_en"], clon.get("tau", 0.3))
+            print("Clonagem de voz: ligada (pt->en com o seu timbre)")
+        except FileNotFoundError as e:
+            print(f"Clonagem de voz: desligada. {e}")
     saida = Direcao(
         "pt->en", mic, saida_cabo,
         Transcritor(stt["modelo_saida"], "pt", stt["threads"]), Tradutor("pt_en", 2),
-        Voz(tts["voz_en"], tts["velocidade"], tts["volume_saida"]), cfg["vad"], g["mostrar_textos"],
+        voz_saida, cfg["vad"], g["mostrar_textos"],
         repassar=g["repassar_microfone"],
     )
 

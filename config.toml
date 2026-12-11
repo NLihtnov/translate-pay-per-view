@@ -42,3 +42,11 @@ voz_en = "en_US-lessac-medium"
 velocidade = 1.1           # > 1 fala mais rápido (ajuda a não acumular atraso)
 volume_entrada = 1.0
 volume_saida = 1.0
+
+[clonagem]
+# Fala a tradução pt->en com o SEU timbre (OpenVoice v2, roda na CPU).
+# Antes de ligar, grave sua voz uma vez: uv run python -m tradutor.gravar_voz
+ativa = false
+# 0..1: maior = mais variação na entonação; menor = mais estável. Padrão do OpenVoice: 0.3.
+tau = 0.3
+threads = 6

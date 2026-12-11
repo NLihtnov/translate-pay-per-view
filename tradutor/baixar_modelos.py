@@ -57,7 +57,29 @@ def main() -> None:
         download_voice(voz, vozes)
         print(f"[ok] voz {voz}")
 
+    baixar_conversor()
     print("Modelos prontos.")
+
+
+def baixar_conversor() -> None:
+    """Conversor de timbre do OpenVoice v2 (~130 MB), usado pela clonagem de voz."""
+    from huggingface_hub import hf_hub_download
+
+    destino = MODELOS / "openvoice"
+    for arquivo in ("config.json", "checkpoint.pth"):
+        if (destino / arquivo).exists():
+            continue
+        print(f"[..] conversor de voz: {arquivo}")
+        caminho = hf_hub_download("myshell-ai/OpenVoiceV2", f"converter/{arquivo}", local_dir=MODELOS / "_hf")
+        destino.mkdir(parents=True, exist_ok=True)
+        shutil.move(caminho, destino / arquivo)
+    shutil.rmtree(MODELOS / "_hf", ignore_errors=True)
+
+    from .clonagem import DECODER_ONNX, ConversorTimbre
+    if not DECODER_ONNX.exists():
+        print("[..] conversor de voz: otimizando para ONNX")
+        ConversorTimbre(threads=4).exportar_decoder()
+    print("[ok] conversor de voz")
 
 
 if __name__ == "__main__":

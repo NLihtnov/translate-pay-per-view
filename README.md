@@ -12,7 +12,7 @@ Atraso típico: ~1,5–2,5 s após o fim de cada fala.
 
 1. Instale o [VB-Cable](https://vb-audio.com/Cable/). Confira em Configurações > Sistema > Som que a
    **saída** e a **entrada** padrão continuam sendo seu fone e seu microfone reais (o instalador às vezes troca para o CABLE).
-2. Instale as dependências e baixe os modelos (~600 MB):
+2. Instale as dependências e baixe os modelos (~800 MB, incluindo o conversor de voz):
 
 ```powershell
 uv sync
@@ -43,6 +43,30 @@ Um bipe agudo indica que ligou e um grave que desligou. O bipe toca só no seu f
 - **Saída desligada:** seu microfone é repassado cru para o cabo, e a call continua te ouvindo normal
   mesmo usando "CABLE Output" como microfone (`repassar_microfone = true`).
 - **Estado original total:** feche o app e volte o microfone da call para o seu microfone real.
+
+## Falar com a sua voz (clonagem, opcional)
+
+Na direção pt->en, a call pode ouvir o inglês com o **seu timbre** em vez da voz do Piper.
+Usa o conversor de timbre do [OpenVoice v2](https://github.com/myshell-ai/OpenVoice) (MIT), na CPU e sem treino.
+
+1. Grave ~30 s da sua voz (o script mostra um texto para ler, em português mesmo):
+
+```powershell
+uv run python -m tradutor.gravar_voz
+```
+
+   Prefira um lugar silencioso e o mesmo microfone da call. Se já tiver uma gravação: `--arquivo minha_voz.wav` (WAV 16 bits).
+2. Compare as duas vozes no seu fone e veja o atraso extra nesta máquina:
+
+```powershell
+uv run python -m tradutor.testar_voz
+```
+
+3. Ligue em `config.toml`: `[clonagem] ativa = true`.
+
+Custo: ~0,8–1 s a mais até começar a falar cada frase (medido num Core Ultra 7 165U). A fala sai em partes,
+então frases longas não somam mais atraso. A gravação e o timbre ficam só em `models/minha_voz/` (fora do git).
+A entonação continua a do Piper; só o timbre muda. `clonagem.tau` controla a variação (padrão 0.3).
 
 ## Ajustes (config.toml)
 
